@@ -4,7 +4,6 @@
 
 #include <gvc.h>
 #include <gvplugin_textlayout.h>
-#include <const.h>
 #include <cstdlib>
 #include <string>
 
@@ -20,9 +19,9 @@ EM_JS(double, measure, (const char* text), {
 
 static bool textlayout(textspan_t* span, char**) {
 	const double size = span->font->size;
-	span->size = {measure(span->str), size * LINESPACING};
+	span->size = {measure(span->str), size * 1.25};
 	span->yoffset_layout = size;
-	span->yoffset_centerline = size * .1;
+	span->yoffset_centerline = size * .05;
 	span->layout = nullptr;
 	span->free_layout = nullptr;
 	return true;
