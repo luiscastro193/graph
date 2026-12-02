@@ -1,35 +1,21 @@
 "use strict";
-const graphvizPromise = import("./graphviz.js").then(module => module.default());
+const graphvizPromise = import("./graphviz.js").then(module => module.default({measure}));
 const zipPromise = import("https://luiscastro193.github.io/zip-string/zip-string.js");
 const inputElement = document.getElementById('inputElement');
 const graphSection = document.getElementById('graphSection');
 const splitLimit = 15;
-const lineHeight = 12 * 1.2 / 72;
-const measurer = new OffscreenCanvas(100, 100).getContext("2d");
+const measurer = new OffscreenCanvas(0, 0).getContext("2d");
 
 const graphviz = document.fonts.ready.then(() => {
-	measurer.font = "12pt InterVariable";
+	measurer.font = "12px InterVariable";
 	return graphvizPromise;
 });
 
-function measure(node) {
-	node = node.replaceAll('"', '').split('\\n');
-	return [
-		Math.max(...node.map(text => measurer.measureText(text).width)) / 96 + .2,
-		lineHeight * node.length + .2
-	];
+function measure(text) {
+	return measurer.measureText(text).width;
 }
 
-function getMetrics(node) {
-	const measures = measure(node);
-	return `${node} [width=${measures[0]} height=${measures[1]} fixedsize=true]`;
-}
-
-function customMetrics(links) {
-	return '\n' + [...new Set(links.match(/"[^"]*"/g))].map(getMetrics).join('\n');
-}
-
-function gvString(links, metrics = true) {
+function gvString(links) {
 	return `strict digraph {
 
 graph [rankdir = "LR"];
@@ -41,7 +27,7 @@ node [width = 0];
 node [height = 0];
 node [margin = 0.1];
 
-${links}${metrics ? customMetrics(links, metrics): ''}
+${links}
 
 }`;
 }
@@ -67,7 +53,7 @@ function split(text) {
 	if (text.length <= splitLimit || text.includes('\\n')) return text;
 	const spaces = [...text.matchAll(' ')].map(match => match.index);
 	if (spaces.length == 0) return text;
-	const lengths = spaces.map(index => measure(splitAt(index, text))[0]);
+	const lengths = spaces.map(index => Math.max(measure(text.slice(1, index)), measure(text.slice(index + 1, -1))));
 	return splitAt(spaces[minIndex(lengths)], text);
 }
 
@@ -124,7 +110,7 @@ function download(blob, filename) {
 }
 
 document.getElementById('source').onclick = function() {
-	let content = gvString(notationToLinks(inputElement.value), false);
+	let content = gvString(notationToLinks(inputElement.value));
 	download(new Blob([content]), "graph.gv");
 }
 
@@ -133,7 +119,9 @@ async function request(resource, options) {
 	if (response.ok) return response; else throw response;
 }
 
-const font = Promise.all([graphviz, zipPromise]).then(() => request('inter.txt')).then(response => response.text());
+const font = Promise.all([graphviz, zipPromise])
+	.then(() => request('https://rsms.me/inter/font-files/Inter-Regular.woff2')).then(response => response.bytes())
+	.then(bytes => `><defs><style>@font-face{font-family:InterVariable;src:url(data:font/woff2;base64,${bytes.toBase64()})}</style></defs>`);
 
 document.getElementById('svg').onclick = async function() {
 	if (!inputElement.reportValidity()) return false;

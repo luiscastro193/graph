@@ -30,3 +30,7 @@ textarea {
 	margin-right: 30rem;
 	margin-bottom: 7rem;
 }
+
+text {
+	font-variation-settings: "opsz" 14;
+}
