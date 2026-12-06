@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-VERSION=16.1.2
+VERSION=16.1.3
 SOURCE=vendor/graphviz-$VERSION
 BUILD=$SOURCE/build
 FEATURES="-mtail-call -msimd128 -msse4.2"
