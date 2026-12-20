@@ -67,3 +67,9 @@ node [margin = 0.1];
 
 }
 ```
+
+## License
+
+The code in this repository is licensed under the [MPL-2.0](LICENSE).
+
+[`graphviz.wasm`](graphviz.wasm) statically links [Graphviz](https://graphviz.org/), licensed under the [Eclipse Public License 2.0](https://www.eclipse.org/legal/epl-2.0/). Its source code is available under that license at [gitlab.com/graphviz/graphviz](https://gitlab.com/graphviz/graphviz); [`compile.sh`](compile.sh) pins the exact version and builds it unmodified.
